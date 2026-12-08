@@ -6,7 +6,7 @@ export default function NavBar() {
   return (
     <nav className="navbar">
       <Link className="brand" to="/" aria-label="SwiftParcel home">
-        <span className="brand-mark">SP</span>
+        <img className="brand-mark" src="/swiftparcel-mark.svg" alt="" />
         <span>Swift<span>Parcel</span></span>
       </Link>
       <div className="nav-links">
