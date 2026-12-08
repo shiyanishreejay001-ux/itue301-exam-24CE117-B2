@@ -24,7 +24,7 @@ export default function App() {
             />
             <Route
               path="/my-parcels"
-              element={<ProtectedRoute><MyParcelsPage /></ProtectedRoute>}
+              element={<ProtectedRoute role="customer"><MyParcelsPage /></ProtectedRoute>}
             />
             <Route
               path="/agent"

@@ -10,7 +10,7 @@ export default function NavBar() {
         <span>Swift<span>Parcel</span></span>
       </Link>
       <div className="nav-links">
-        {token && (
+        {token && role === 'customer' && (
           <>
             <NavLink to="/book"><span className="nav-icon">+</span> Book</NavLink>
             <NavLink to="/my-parcels"><span className="nav-icon">&#9638;</span> My Parcels</NavLink>
