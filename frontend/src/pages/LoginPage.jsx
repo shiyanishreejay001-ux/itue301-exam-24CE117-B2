@@ -40,7 +40,11 @@ export default function LoginPage() {
       login(data);
       navigate(data.customer.role === 'agent' ? '/agent' : '/my-parcels');
     } catch (err) {
-      setError(err.message);
+      setError(
+        err instanceof TypeError
+          ? 'Cannot reach the SwiftParcel API. Make sure MongoDB is running and start the backend with npm start from the backend folder.'
+          : err.message
+      );
     } finally {
       setSubmitting(false);
     }
