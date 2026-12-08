@@ -38,7 +38,12 @@ export default function LoginPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message);
       login(data);
-      navigate(data.customer.role === 'agent' ? '/agent' : '/my-parcels');
+      const destination = {
+        agent: '/agent',
+        admin: '/admin',
+        customer: '/my-parcels'
+      }[data.customer.role] || '/';
+      navigate(destination);
     } catch (err) {
       setError(
         err instanceof TypeError
@@ -112,6 +117,22 @@ export default function LoginPage() {
             {mode === 'login' ? 'Create account' : 'Sign in'}
           </button>
         </p>
+        {mode === 'login' && (
+          <details className="demo-accounts">
+            <summary>Quick-fill a demo account</summary>
+            <div className="demo-account-options">
+              {[
+                ['Customer', 'customer@swiftparcel.test', 'customer123'],
+                ['Agent', 'agent@swiftparcel.test', 'agent123'],
+                ['Admin', 'admin@swiftparcel.test', 'admin123']
+              ].map(([label, demoEmail, demoPassword]) => (
+                <button key={label} type="button" onClick={() => { setEmail(demoEmail); setPassword(demoPassword); }}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
       </div>
     </section>
   );

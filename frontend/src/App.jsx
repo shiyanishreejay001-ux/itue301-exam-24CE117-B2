@@ -9,6 +9,7 @@ import MyParcelsPage from './pages/MyParcelsPage';
 import './App.css';
 
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
 export default function App() {
   return (
@@ -20,11 +21,21 @@ export default function App() {
             <Route path="/" element={<LoginPage />} />
             <Route
               path="/book"
-              element={<ProtectedRoute><BookParcelPage /></ProtectedRoute>}
+              element={<ProtectedRoute role="customer"><BookParcelPage /></ProtectedRoute>}
             />
             <Route
               path="/my-parcels"
               element={<ProtectedRoute role="customer"><MyParcelsPage /></ProtectedRoute>}
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute role="admin">
+                  <Suspense fallback={<div className="panel">Loading admin tools...</div>}>
+                    <AdminPanel />
+                  </Suspense>
+                </ProtectedRoute>
+              }
             />
             <Route
               path="/agent"

@@ -17,6 +17,7 @@ export default function NavBar() {
           </>
         )}
         {role === 'agent' && <NavLink to="/agent"><span className="nav-icon">&#9881;</span> Agent Panel</NavLink>}
+        {role === 'admin' && <NavLink to="/admin"><span className="nav-icon">&#9881;</span> Admin</NavLink>}
         {token && <button className="logout-button" type="button" onClick={logout}>Logout</button>}
       </div>
     </nav>
