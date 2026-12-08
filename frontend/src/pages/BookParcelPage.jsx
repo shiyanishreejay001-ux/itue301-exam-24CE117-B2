@@ -12,6 +12,7 @@ export default function BookParcelPage() {
   const [serviceType, setServiceType] = useState('standard');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     fetch(`${API_URL}/api/v1/hubs`)
@@ -27,6 +28,7 @@ export default function BookParcelPage() {
     event.preventDefault();
     setMessage('');
     setError('');
+    setSubmitting(true);
     try {
       const response = await fetch(`${API_URL}/api/v1/parcels`, {
         method: 'POST',
@@ -41,13 +43,19 @@ export default function BookParcelPage() {
       setMessage(`Parcel booked successfully. Tracking ID: ${data.parcel.trackingId}`);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setSubmitting(false);
     }
   }
 
   return (
-    <section className="panel">
-      <h1>Book a Parcel</h1>
-      <form onSubmit={submit}>
+    <section className="booking-layout">
+      <div className="booking-form-card">
+        <div className="section-heading">
+          <div><span className="eyebrow">New shipment</span><h1>Book a Parcel</h1></div>
+          <span className="step-badge">Step 1 of 1</span>
+        </div>
+        <form onSubmit={submit}>
         <label>Origin hub
           <select value={originHubId} onChange={event => setOriginHubId(event.target.value)} required>
             <option value="">Select a hub</option>
@@ -66,11 +74,30 @@ export default function BookParcelPage() {
             <option value="express">Express</option>
           </select>
         </label>
-        <div className="estimate">Estimated charge: ₹{estimate}</div>
+        <div className="estimate"><span>Estimated charge</span><strong>₹{estimate}</strong></div>
         {message && <p className="success">{message}</p>}
         {error && <p className="error">{error}</p>}
-        <button type="submit">Book Parcel</button>
-      </form>
+        <button className="primary-button" type="submit" disabled={submitting || !originHubId || !destinationCity || !weightKg}>
+          {submitting ? <><span className="spinner"></span> Booking...</> : 'Confirm booking →'}
+        </button>
+        </form>
+      </div>
+      <aside className="booking-summary">
+        <span className="eyebrow">Shipment summary</span>
+        <div className="summary-route">
+          <span className="summary-dot"></span>
+          <div><small>FROM</small><strong>{hubs.find(hub => hub._id === originHubId)?.city || 'Select origin hub'}</strong></div>
+        </div>
+        <div className="summary-route">
+          <span className="summary-dot destination"></span>
+          <div><small>TO</small><strong>{destinationCity || 'Enter destination'}</strong></div>
+        </div>
+        <div className="summary-grid">
+          <div><small>WEIGHT</small><strong>{weightKg ? `${weightKg} kg` : '—'}</strong></div>
+          <div><small>SERVICE</small><strong>{serviceType === 'express' ? 'Express' : 'Standard'}</strong></div>
+        </div>
+        <div className="summary-total"><span>Total</span><strong>₹{estimate}</strong></div>
+      </aside>
     </section>
   );
 }

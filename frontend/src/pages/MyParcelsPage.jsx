@@ -57,9 +57,9 @@ export default function MyParcelsPage() {
   return (
     <section>
       <div className="page-heading">
-        <h1>My Parcels</h1>
-        <label>Status filter
-          <select value={filter} onChange={event => setFilter(event.target.value)}>
+        <div><span className="eyebrow">Shipment overview</span><h1>My Parcels</h1></div>
+        <label className="filter-control">Status
+          <select value={filter} onChange={event => setFilter(event.target.value)} aria-label="Filter parcels by status">
             {['All', 'booked', 'in-transit', 'out-for-delivery', 'delivered', 'cancelled'].map(option =>
               <option key={option} value={option}>{option}</option>
             )}
