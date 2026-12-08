@@ -5,6 +5,8 @@ export default function ParcelCard({
   serviceType,
   status,
   charge,
+  copied,
+  onCopy,
   onCancel
 }) {
   const statusColors = {
@@ -20,7 +22,20 @@ export default function ParcelCard({
   return (
     <article className="parcel-card">
       <div className="parcel-card-head">
-        <div><span className="parcel-label">TRACKING ID</span><strong>{trackingId}</strong></div>
+        <div className="parcel-tracking-info">
+          <span className="parcel-label">TRACKING ID</span>
+          <div className="parcel-tracking-value">
+            <strong>{trackingId}</strong>
+            <button
+              type="button"
+              className="tracking-copy-button"
+              aria-label={`${copied ? 'Copied' : 'Copy'} tracking ID ${trackingId}`}
+              onClick={() => onCopy(trackingId)}
+            >
+              {copied ? 'Copied' : 'Copy ID'}
+            </button>
+          </div>
+        </div>
         <span className={`status-pill ${statusColors[status] || 'grey'}`}>{status}</span>
       </div>
       {serviceType === 'express' && <span className="express-tag">EXPRESS</span>}

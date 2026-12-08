@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ParcelCard from '../components/ParcelCard';
 
@@ -12,29 +12,44 @@ export default function MyParcelsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('All');
+  const [query, setQuery] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [copiedTrackingId, setCopiedTrackingId] = useState('');
 
   useEffect(() => {
+    let active = true;
+
     async function load() {
       try {
         const response = await fetch(`${API_URL}/api/v1/parcels/my`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.status === 401) {
-          logout();
-          navigate('/');
+          if (active) {
+            logout();
+            navigate('/');
+          }
           return;
         }
         if (!response.ok) throw new Error('Unable to load');
         const data = await response.json();
-        setParcels(data.parcels);
+        if (active) {
+          setParcels(data.parcels);
+          setError('');
+        }
       } catch {
-        setError('Unable to load your parcels. Please try again.');
+        if (active) setError('Unable to load your parcels. Please try again.');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
+
     load();
-  }, [token, logout, navigate]);
+
+    return () => {
+      active = false;
+    };
+  }, [token, logout, navigate, refreshKey]);
 
   async function onCancel(trackingId) {
     const parcel = parcels.find(item => item.trackingId === trackingId);
@@ -52,12 +67,61 @@ export default function MyParcelsPage() {
     }
   }
 
-  const filtered = filter === 'All' ? parcels : parcels.filter(parcel => parcel.status === filter);
+  async function onCopyTrackingId(trackingId) {
+    try {
+      await navigator.clipboard.writeText(trackingId);
+      setCopiedTrackingId(trackingId);
+      setError('');
+    } catch {
+      setError('Unable to copy the tracking ID. Please select and copy it manually.');
+    }
+  }
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const filtered = parcels.filter(parcel => {
+    const matchesStatus = filter === 'All' || parcel.status === filter;
+    const matchesQuery = !normalizedQuery
+      || `${parcel.trackingId} ${parcel.destinationCity}`.toLowerCase().includes(normalizedQuery);
+    return matchesStatus && matchesQuery;
+  });
+  const hasActiveFilters = filter !== 'All' || normalizedQuery.length > 0;
+
+  function clearFilters() {
+    setQuery('');
+    setFilter('All');
+  }
 
   return (
     <section>
       <div className="page-heading">
-        <div><span className="eyebrow">Shipment overview</span><h1>My Parcels</h1></div>
+        <div>
+          <span className="eyebrow">Shipment overview</span>
+          <h1>My Parcels</h1>
+          <p className="page-subtitle">Search your shipments and check their latest progress.</p>
+        </div>
+        <button
+          type="button"
+          className="refresh-button"
+          onClick={() => {
+            setError('');
+            setLoading(true);
+            setRefreshKey(key => key + 1);
+          }}
+          disabled={loading}
+        >
+          {loading ? 'Refreshing...' : '↻ Refresh'}
+        </button>
+      </div>
+      <div className="parcel-toolbar">
+        <label className="parcel-search-control">Search shipments
+          <input
+            type="search"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+            placeholder="Tracking ID or destination"
+            aria-label="Search shipments by tracking ID or destination"
+          />
+        </label>
         <label className="filter-control">Status
           <select value={filter} onChange={event => setFilter(event.target.value)} aria-label="Filter parcels by status">
             {['All', 'booked', 'in-transit', 'out-for-delivery', 'delivered', 'cancelled'].map(option =>
@@ -65,10 +129,36 @@ export default function MyParcelsPage() {
             )}
           </select>
         </label>
+        <div className="parcel-toolbar-footer">
+          <span className="parcel-result-count" aria-live="polite">
+            Showing <strong>{filtered.length}</strong> of {parcels.length} shipments
+          </span>
+          {hasActiveFilters && (
+            <button type="button" className="clear-filters-button" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
+        </div>
       </div>
       {loading && <div className="loading">Loading parcels...</div>}
       {error && <p className="error">{error}</p>}
-      {!loading && filtered.length === 0 && <p>No parcels match this filter.</p>}
+      {!loading && filtered.length === 0 && (
+        parcels.length === 0 ? (
+          <div className="empty-parcels">
+            <span className="empty-parcels-icon">□</span>
+            <h2>No shipments yet</h2>
+            <p>Your booked parcels and their progress will appear here.</p>
+            <Link className="empty-parcels-action" to="/book">Book your first parcel</Link>
+          </div>
+        ) : (
+          <div className="empty-parcels">
+            <span className="empty-parcels-icon">⌕</span>
+            <h2>No matching shipments</h2>
+            <p>Try a different tracking ID, destination, or status.</p>
+            <button type="button" className="empty-parcels-action" onClick={clearFilters}>Clear search and filters</button>
+          </div>
+        )
+      )}
       <div className="parcel-grid">
         {filtered.map(parcel => (
           <ParcelCard
@@ -79,6 +169,8 @@ export default function MyParcelsPage() {
             serviceType={parcel.serviceType}
             status={parcel.status}
             charge={parcel.charge}
+            copied={copiedTrackingId === parcel.trackingId}
+            onCopy={onCopyTrackingId}
             onCancel={onCancel}
           />
         ))}

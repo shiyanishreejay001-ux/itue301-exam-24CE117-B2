@@ -63,20 +63,20 @@ export default function LoginPage() {
           <div className="visual-orbit orbit-one"></div>
           <div className="visual-orbit orbit-two"></div>
           <svg className="visual-route" viewBox="0 0 420 220" fill="none">
-            <path d="M53 151C90 151 81 69 143 69s48 92 110 92 69-70 113-70" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="7 8" />
-            <circle cx="53" cy="151" r="8" fill="#7BE0B7" stroke="white" stroke-width="4" />
-            <circle cx="366" cy="91" r="8" fill="#FFB18F" stroke="white" stroke-width="4" />
+            <path d="M53 151C90 151 81 69 143 69s48 92 110 92 69-70 113-70" stroke="rgba(255,255,255,.55)" strokeWidth="2.5" strokeDasharray="7 8" />
+            <circle cx="53" cy="151" r="8" fill="#7BE0B7" stroke="white" strokeWidth="4" />
+            <circle cx="366" cy="91" r="8" fill="#FFB18F" stroke="white" strokeWidth="4" />
           </svg>
           <div className="floating-pin pin-start"><span>●</span><div><small>PICKUP</small><b>Ahmedabad</b></div></div>
           <div className="parcel-box">
             <div className="box-glow"></div>
             <svg viewBox="0 0 128 128" role="img" aria-label="SwiftParcel package illustration">
               <path d="m20 43 44-25 44 25v48l-44 25-44-25V43Z" fill="#F3A36F" />
-              <path d="m20 43 44 25 44-25M64 68v48" stroke="#A94F31" stroke-width="3" stroke-linejoin="round" />
+              <path d="m20 43 44 25 44-25M64 68v48" stroke="#A94F31" strokeWidth="3" strokeLinejoin="round" />
               <path d="m43 30 43 25v16L43 47V30Z" fill="#FFE5C8" />
               <path d="m43 30 21-12 44 25-22 12-43-25Z" fill="#FFD4B2" />
               <path d="M77 81c8-12 15-12 20-7 6 6 1 17-11 25-10-1-18-8-14-14 1-2 3-3 5-4Z" fill="#F36F43" />
-              <path d="M80 85c3 2 6 4 11 4" stroke="white" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M80 85c3 2 6 4 11 4" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
             </svg>
           </div>
           <div className="floating-pin pin-end"><span>✓</span><div><small>ON THE WAY</small><b>Tracked live</b></div></div>
